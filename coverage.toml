@@ -5,7 +5,10 @@ source_folder = "."
 output_format = "html-and-json"
 coverage_report_dir = "coverage_report"
 modules = ["Scalars"]
-test_exe_pattern = "{module}CxxTests"
+
+# coverage-tool only reads test settings from [coverage.tests].
+[coverage.tests]
+exe_pattern = "{module}CxxTests"
 profraw_pattern = "{module}CxxTests.profraw"
 
 [coverage.exclude]
