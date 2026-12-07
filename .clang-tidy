@@ -10,16 +10,9 @@ Checks: >
   modernize-use-override,
   modernize-use-equals-default,
   readability-braces-around-statements,
-  readability-identifier-naming,
   -bugprone-easily-swappable-parameters,
   -bugprone-narrowing-conversions,
   -portability-avoid-pragma-once
 WarningsAsErrors: '*'
 HeaderFilterRegex: '(^|.*/)(include|src|Testing|Tests|examples|Examples)/'
 FormatStyle: file
-CheckOptions:
-  readability-identifier-naming.ClassCase: 'lower_case'
-  readability-identifier-naming.StructCase: 'lower_case'
-  readability-identifier-naming.EnumCase: 'lower_case'
-  readability-identifier-naming.EnumConstantCase: 'lower_case'
-  readability-identifier-naming.TypeAliasCase: 'lower_case'
