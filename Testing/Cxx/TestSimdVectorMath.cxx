@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
+
 // SIMD tests: the vectorized port of Eigen's packet math
 // (backend/cpu/detail/vector_math.h) on the selected CPU tier, called directly,
 // so that it is covered whichever vector math library (SVML, SLEEF,

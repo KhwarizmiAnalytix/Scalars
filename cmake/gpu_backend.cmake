@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
+
 # GPU backend selection and toolchain plumbing for Scalars, ported from
 # Vectorization's include/CMakeLists.txt GPU sections (VECTORIZATION_ -> SCALARS_,
 # Vectorization target -> Scalars target).

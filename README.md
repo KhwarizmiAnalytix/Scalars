@@ -526,7 +526,16 @@ Source changes relevant to existing consumers:
 
 ## License and provenance
 
-The project license is [MIT](LICENSE). Sections of
+<!-- license:begin (managed by lint-tool license) -->
+Dual licensed:
+
+- **Free for noncommercial use**, including research, study and academic work, under [PolyForm-Noncommercial-1.0.0](LICENSE).
+- **Commercial use requires a commercial licence** from XSigma: <licensing@xsigma.co.uk>.
+
+Third-party material keeps its own licence.
+<!-- license:end -->
+
+Sections of
 [`types/half.h`](include/types/half.h) and
 [`types/bfloat16.h`](include/types/bfloat16.h) derive from PyTorch c10
 `Half-inl.h` and `BFloat16-inl.h` under BSD-3-Clause. Half conversion routines

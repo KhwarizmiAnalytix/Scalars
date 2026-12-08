@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
+
 # C++ unit tests, following LinearAlgebra's Testing/Cxx layout.
 if(SCALARS_ENABLE_GTEST)
     include("${SCALARS_SOURCE_DIR}/cmake/scalars_dependencies.cmake")

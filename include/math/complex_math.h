@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
+
 #if !defined(SCALARS_INTERNAL_INCLUDE_COMPLEX_REMAINING_H)
 #error                                                                                             \
     "math/complex_math.h is not meant to be individually included. Include types/complex.h instead."

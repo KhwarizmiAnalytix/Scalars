@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
+
 // Errors of the functions BenchmarkVectorMath times (VectorMathOps.h): simd<T> on
 // the selected vector math library, the scalar std:: (libm) call and, when
 // SCALARS_BENCHMARK_HAS_EIGEN is set, Eigen, against a long double reference.

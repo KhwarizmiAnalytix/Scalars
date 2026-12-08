@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
+
 # Print a variable-named summary line, padding the label to 20 characters so
 # the colon lands at column 24 like the fixed labels. Names of 20 or more
 # characters (e.g. CMAKE_CXX_FLAGS_RELEASE) cannot fit and get one space.

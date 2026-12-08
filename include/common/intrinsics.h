@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
+
 #pragma once
 #if defined(__GNUC__) && (defined(__x86_64__) || defined(__i386__))
 /* GCC or clang-compatible compiler, targeting x86/x86-64 */

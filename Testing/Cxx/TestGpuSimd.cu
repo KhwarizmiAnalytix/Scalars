@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
+
 // Unit tests for the GPU simd<T> backend (CUDA or HIP).
 //
 // Each test group launches a device kernel that exercises a category of simd<T>

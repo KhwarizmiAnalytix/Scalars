@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
+
 // SIMD tests: the simd<complex<T>> surface of every complex scalar type
 // (complex<float>, complex<double>, complex<half>, complex<bfloat16>).
 //

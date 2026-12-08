@@ -2,6 +2,7 @@
 name = "scalars"
 version = "0.1.0"
 description = "C++20 scalar types, traits, conversions, and math"
+license = "PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial"
 
 [tool.ruff]
 line-length = 88

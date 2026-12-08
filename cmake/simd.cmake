@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
+
 # CPU SIMD backend selection for Scalars. Compiler probes live in utils.cmake,
 # ported from Vectorization's include/Cmake/utils.cmake.
 #

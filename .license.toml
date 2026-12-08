@@ -1,0 +1,5 @@
+# Files with sections copied from PyTorch c10 and FP16 (see NOTICE).
+# include/backend/cpu/detail/vector_math.h is Eigen-derived and stays MPL-2.0.
+[mixed]
+"include/types/half.h" = "BSD-3-Clause AND MIT"
+"include/types/bfloat16.h" = "BSD-3-Clause"

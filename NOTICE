@@ -155,5 +155,5 @@ ndtri from the Cephes Math Library by Stephen L. Moshier.
     Copyright (C) 2018-2025 Rasmus Munk Larsen
 
 This file is distributed under the Mozilla Public License, v. 2.0, which
-applies to that file only; the rest of Scalars remains under the MIT license.
+applies to that file only; the rest of Scalars is under the terms in LICENSE.
 A copy of the MPL is available at http://mozilla.org/MPL/2.0/.

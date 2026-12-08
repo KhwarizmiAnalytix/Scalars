@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
+
 # Compiler SIMD probes for Scalars, from Vectorization's include/Cmake/utils.cmake
 # (xsigma_/VECTORIZATION_ -> scalars_/SCALARS_). The Ubuntu GCC-version check and
 # INTERN_BUILD_MOBILE branch are omitted; they do not apply here.

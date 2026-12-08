@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
+
 // SIMD tests: the element-wise simd<T> surface shared by every real scalar
 // type (float, double, half, bfloat16), as one typed suite.
 //

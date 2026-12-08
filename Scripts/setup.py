@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
+
 """Scalars CMake build helper, adapted from LinearAlgebra's Scripts/setup.py.
 
 Uses the same dotted-token CLI, flags/configuration classes, analysis reports,

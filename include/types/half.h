@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
+// SPDX-License-Identifier: BSD-3-Clause AND MIT
+
 #pragma once
 
 /// Defines the half type (half-precision floating-point) including conversions

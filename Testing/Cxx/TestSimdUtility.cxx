@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
+
 // SIMD utility tests: fma, if_else, prefetch/copy/broadcast/set, ptranspose,
 // half-width fma/add/gather, predux_downto4, full-width gather/scatter, masks,
 // and the ploadquad/ptranspose<4> layouts used for matrix packing.

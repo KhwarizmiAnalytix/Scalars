@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
+
 // SIMD tests: float/double horizontal reductions (accumulate, hmin, hmax) and
 // reduced-precision (half, bfloat16) packets.
 #include "backend/simd.h"

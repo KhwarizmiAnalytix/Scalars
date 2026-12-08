@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
+
 // Smoke test for the ported backend/ SIMD dispatcher (backend/simd.h). Exercises
 // whichever CPU tier SCALARS_CPU_BACKEND selected through the common simd<T>
 // interface, without depending on which concrete backend got chosen. Only

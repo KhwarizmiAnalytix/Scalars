@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
+
 // Vectorized elementary functions: simd<T> on the selected CPU tier and vector
 // math library (built-in, SVML or SLEEF; SCALARS_MATH_BACKEND), against the
 // scalar std:: (libm) loop and, when SCALARS_BENCHMARK_HAS_EIGEN is set,

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
+
 // Fixed, hand-written Metal kernels for fill, reductions, and metal_backend::dispatch()
 // tests. Expression trees such as `x = y + a + 5*d` are emitted as one fused MSL kernel
 // at runtime (see expressions_evaluator_metal.h) — there is no per-node lowering.
