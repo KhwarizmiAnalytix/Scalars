@@ -78,7 +78,7 @@ inline SCALARS_HOST_DEVICE float f32_from_bits(uint16_t src)
 {
     float    res = 0;
     uint32_t tmp = src;
-    tmp <<= 16;
+    tmp <<= 16u;
 
 #if defined(SCALARS_USE_HIP) && defined(__HIPCC__)
     float* tempRes;
@@ -107,7 +107,7 @@ inline SCALARS_HOST_DEVICE uint16_t bits_from_f32(float src)
     std::memcpy(&res, &src, sizeof(res));
 #endif
 
-    return res >> 16;
+    return res >> 16u;
 }
 
 inline SCALARS_HOST_DEVICE uint16_t round_to_nearest_even(float src)
@@ -127,8 +127,8 @@ inline SCALARS_HOST_DEVICE uint16_t round_to_nearest_even(float src)
     else
     {
         const uint32_t U32           = scalars::bit_cast<uint32_t>(src);
-        uint32_t       rounding_bias = ((U32 >> 16) & 1) + UINT32_C(0x7FFF);
-        return static_cast<uint16_t>((U32 + rounding_bias) >> 16);
+        uint32_t       rounding_bias = ((U32 >> 16u) & 1u) + UINT32_C(0x7FFF);
+        return static_cast<uint16_t>((U32 + rounding_bias) >> 16u);
     }
 }
 

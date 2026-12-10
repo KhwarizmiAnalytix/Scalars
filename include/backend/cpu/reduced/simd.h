@@ -218,7 +218,7 @@ public:
     {
         for (auto& b : x.bits)
         {
-            b &= 0x7fff;
+            b &= 0x7fffu;
         }
         return x;
     }
@@ -226,7 +226,7 @@ public:
     {
         for (auto& b : x.bits)
         {
-            b ^= 0x8000;
+            b ^= 0x8000u;
         }
         return x;
     }
@@ -234,7 +234,7 @@ public:
     {
         for (int i = 0; i < size; ++i)
         {
-            x.bits[i] = (x.bits[i] & 0x7fff) | (sign.bits[i] & 0x8000);
+            x.bits[i] = (x.bits[i] & 0x7fffu) | (sign.bits[i] & 0x8000u);
         }
         return x;
     }
@@ -298,7 +298,8 @@ public:
     {
         for (int i = 0; i < size; ++i)
         {
-            yes.bits[i] = (mask.bits[i] & yes.bits[i]) | (uint16_t(~mask.bits[i]) & no.bits[i]);
+            const unsigned m = mask.bits[i];
+            yes.bits[i]      = uint16_t((m & yes.bits[i]) | (~m & no.bits[i]));
         }
         return yes;
     }
@@ -318,7 +319,7 @@ public:
             });
         for (int i = 0; i < size; ++i)
         {
-            if (((x.bits[i] | y.bits[i]) & 0x7fff) == 0)
+            if (((unsigned(x.bits[i]) | y.bits[i]) & 0x7fffu) == 0)
             {
                 out.bits[i] = IsMin ? (x.bits[i] | y.bits[i]) : (x.bits[i] & y.bits[i]);
             }

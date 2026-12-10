@@ -52,8 +52,8 @@ template <class T> struct ops
             const auto bounded = [](float32x4_t v)
             {
                 const auto         bits  = vreinterpretq_u32_f32(vabsq_f32(v));
-                constexpr uint32_t lower = (127u - 30u) << 23;
-                constexpr uint32_t upper = ((127u + 31u) << 23) - 1;
+                constexpr uint32_t lower = (127u - 30u) << 23u;
+                constexpr uint32_t upper = ((127u + 31u) << 23u) - 1;
                 return vcleq_u32(vsubq_u32(bits, vdupq_n_u32(lower)), vdupq_n_u32(upper - lower));
             };
             const auto ar = bounded(a.real), ai = bounded(a.imag);
@@ -78,8 +78,8 @@ template <class T> struct ops
             all_safe = false;
             if constexpr (std::endian::native == std::endian::little)
             {
-                constexpr uint32_t lower_word      = (1023u - 250u) << 20;
-                constexpr uint32_t upper_word      = ((1023u + 251u) << 20) - 1;
+                constexpr uint32_t lower_word      = (1023u - 250u) << 20u;
+                constexpr uint32_t upper_word      = ((1023u + 251u) << 20u) - 1;
                 const auto         bounded_nonzero = [](packet v)
                 {
                     const auto words = vandq_u32(
@@ -95,8 +95,8 @@ template <class T> struct ops
                 const auto bounded = [](float64x2_t v)
                 {
                     const auto         bits  = vreinterpretq_u64_f64(vabsq_f64(v));
-                    constexpr uint64_t lower = (1023ull - 250ull) << 52;
-                    constexpr uint64_t upper = ((1023ull + 251ull) << 52) - 1;
+                    constexpr uint64_t lower = (1023ull - 250ull) << 52u;
+                    constexpr uint64_t upper = ((1023ull + 251ull) << 52u) - 1;
                     return vorrq_u64(vceqzq_u64(bits),
                         vcleq_u64(vsubq_u64(bits, vdupq_n_u64(lower)), vdupq_n_u64(upper - lower)));
                 };

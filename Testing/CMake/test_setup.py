@@ -93,7 +93,12 @@ class setup_tests(unittest.TestCase):
     def test_math_backend_defaults_to_empty(self):
         _, values, _ = self.flags("config.build.test")
         self.assertNotIn("SCALARS_MATH_BACKEND", values)
-        self.assertFalse(any(name.startswith(("SCALARS_ENABLE_SVML", "SCALARS_ENABLE_SLEEF")) for name in values))
+        self.assertFalse(
+            any(
+                name.startswith(("SCALARS_ENABLE_SVML", "SCALARS_ENABLE_SLEEF"))
+                for name in values
+            )
+        )
 
     def test_math_backend_tokens(self):
         for token in ("svml", "sleef", "accelerate"):

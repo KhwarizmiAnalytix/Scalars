@@ -142,7 +142,7 @@ SCALARS_HOST_DEVICE inline float fp16_ieee_to_fp32_value(uint16_t h)
      * S - sign bit, E - bits of the biased exponent, M - bits of the mantissa, 0
      * - zero bits.
      */
-    const uint32_t w = (uint32_t)h << 16;
+    const uint32_t w = (uint32_t)h << 16u;
     /*
      * Extract the sign of the input number into the high bit of the 32-bit word:
      *
@@ -195,9 +195,9 @@ SCALARS_HOST_DEVICE inline float fp16_ieee_to_fp32_value(uint16_t h)
      * exponent == 0). However, they also do not operate on denormal inputs, and
      * do not produce denormal results.
      */
-    constexpr uint32_t exp_offset = UINT32_C(0xE0) << 23;
+    constexpr uint32_t exp_offset = UINT32_C(0xE0) << 23u;
     // const float exp_scale = 0x1.0p-112f;
-    constexpr uint32_t scale_bits    = (uint32_t)15 << 23;
+    constexpr uint32_t scale_bits    = (uint32_t)15 << 23u;
     float              exp_scale_val = 0;
 #if defined(_MSC_VER) && defined(__clang__)
     __builtin_memcpy(&exp_scale_val, &scale_bits, sizeof(exp_scale_val));
@@ -206,7 +206,7 @@ SCALARS_HOST_DEVICE inline float fp16_ieee_to_fp32_value(uint16_t h)
 #endif
 
     const float exp_scale        = exp_scale_val;
-    const float normalized_value = fp32_from_bits((two_w >> 4) + exp_offset) * exp_scale;
+    const float normalized_value = fp32_from_bits((two_w >> 4u) + exp_offset) * exp_scale;
 
     /*
      * Convert denormalized half-precision inputs into single-precision results
@@ -239,9 +239,9 @@ SCALARS_HOST_DEVICE inline float fp16_ieee_to_fp32_value(uint16_t h)
      * single-precision number to get the numerical equivalent of the input
      * half-precision number.
      */
-    constexpr uint32_t magic_mask         = UINT32_C(126) << 23;
-    constexpr float    magic_bias         = 0.5f;
-    const float        denormalized_value = fp32_from_bits((two_w >> 17) | magic_mask) - magic_bias;
+    constexpr uint32_t magic_mask  = UINT32_C(126) << 23u;
+    constexpr float    magic_bias  = 0.5f;
+    const float denormalized_value = fp32_from_bits((two_w >> 17u) | magic_mask) - magic_bias;
 
     /*
      * - Choose either results of conversion of input as a normalized number, or
@@ -251,7 +251,7 @@ SCALARS_HOST_DEVICE inline float fp16_ieee_to_fp32_value(uint16_t h)
      * - Combine the result of conversion of exponent and mantissa with the sign
      * of the input number.
      */
-    constexpr uint32_t denormalized_cutoff = UINT32_C(1) << 27;
+    constexpr uint32_t denormalized_cutoff = UINT32_C(1) << 27u;
     const uint32_t result = sign | (two_w < denormalized_cutoff ? fp32_to_bits(denormalized_value)
                                                                 : fp32_to_bits(normalized_value));
     return fp32_from_bits(result);
@@ -280,8 +280,8 @@ inline uint16_t fp16_ieee_from_fp32_value(float f)
 #else
     // const float scale_to_inf = 0x1.0p+112f;
     // const float scale_to_zero = 0x1.0p-110f;
-    constexpr uint32_t scale_to_inf_bits  = (uint32_t)239 << 23;
-    constexpr uint32_t scale_to_zero_bits = (uint32_t)17 << 23;
+    constexpr uint32_t scale_to_inf_bits  = (uint32_t)239 << 23u;
+    constexpr uint32_t scale_to_zero_bits = (uint32_t)17 << 23u;
     float              scale_to_inf_val = 0, scale_to_zero_val = 0;
     std::memcpy(&scale_to_inf_val, &scale_to_inf_bits, sizeof(scale_to_inf_val));
     std::memcpy(&scale_to_zero_val, &scale_to_zero_bits, sizeof(scale_to_zero_val));
@@ -303,13 +303,13 @@ inline uint16_t fp16_ieee_from_fp32_value(float f)
         bias = UINT32_C(0x71000000);
     }
 
-    base                         = fp32_from_bits((bias >> 1) + UINT32_C(0x07800000)) + base;
+    base                         = fp32_from_bits((bias >> 1u) + UINT32_C(0x07800000)) + base;
     const uint32_t bits          = fp32_to_bits(base);
-    const uint32_t exp_bits      = (bits >> 13) & UINT32_C(0x00007C00);
+    const uint32_t exp_bits      = (bits >> 13u) & UINT32_C(0x00007C00);
     const uint32_t mantissa_bits = bits & UINT32_C(0x00000FFF);
     const uint32_t nonsign       = exp_bits + mantissa_bits;
     return static_cast<uint16_t>(
-        (sign >> 16) | (shl1_w > UINT32_C(0xFF000000) ? UINT16_C(0x7E00) : nonsign));
+        (sign >> 16u) | (shl1_w > UINT32_C(0xFF000000) ? UINT16_C(0x7E00) : nonsign));
 #endif  // SCALARS_X86_F16
 }
 
@@ -333,7 +333,7 @@ inline uint32_t fp16_ieee_to_fp32_bits(uint16_t h)
      * S - sign bit, E - bits of the biased exponent, M - bits of the mantissa, 0
      * - zero bits.
      */
-    const uint32_t w = (uint32_t)h << 16;
+    const uint32_t w = (uint32_t)h << 16u;
     /*
      * Extract the sign of the input number into the high bit of the 32-bit word:
      *
@@ -377,19 +377,21 @@ inline uint32_t fp16_ieee_to_fp32_bits(uint16_t h)
     renorm_shift = renorm_shift > 5 ? renorm_shift - 5 : 0;
     /*
      * Iff half-precision number has exponent of 15, the addition overflows
-     * it into bit 31, and the subsequent shift turns the high 9 bits
-     * into 1. Thus inf_nan_mask == 0x7F800000 if the half-precision number
-     * had exponent of 15 (i.e. was NaN or infinity) 0x00000000 otherwise
+     * it into bit 31, and negating that bit sets every bit, of which the
+     * exponent field is kept. Thus inf_nan_mask == 0x7F800000 if the
+     * half-precision number had exponent of 15 (i.e. was NaN or infinity)
+     * 0x00000000 otherwise
      */
-    const int32_t inf_nan_mask = ((int32_t)(nonsign + 0x04000000) >> 8) & INT32_C(0x7F800000);
+    const uint32_t inf_nan_mask =
+        (0u - ((nonsign + UINT32_C(0x04000000)) >> 31u)) & UINT32_C(0x7F800000);
     /*
      * Iff nonsign is 0, it overflows into 0xFFFFFFFF, turning bit 31
-     * into 1. Otherwise, bit 31 remains 0. The signed shift right by 31
-     * broadcasts bit 31 into all bits of the zero_mask. Thus zero_mask ==
+     * into 1. Otherwise, bit 31 remains 0. Negating bit 31 broadcasts it
+     * into all bits of the zero_mask. Thus zero_mask ==
      * 0xFFFFFFFF if the half-precision number was zero (+0.0h or -0.0h)
      * 0x00000000 otherwise
      */
-    const int32_t zero_mask = (int32_t)(nonsign - 1) >> 31;
+    const uint32_t zero_mask = 0u - ((nonsign - 1u) >> 31u);
     /*
      * 1. Shift nonsign left by renorm_shift to normalize it (if the input
      * was denormal)
@@ -409,7 +411,7 @@ inline uint32_t fp16_ieee_to_fp32_bits(uint16_t h)
      * 7. Combine with the sign of the input number.
      */
     return sign |
-           ((((nonsign << renorm_shift >> 3) + ((0x70 - renorm_shift) << 23)) | inf_nan_mask) &
+           ((((nonsign << renorm_shift >> 3u) + ((0x70u - renorm_shift) << 23u)) | inf_nan_mask) &
                ~zero_mask);
 }
 

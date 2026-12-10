@@ -17,6 +17,8 @@ project-excludes = [
     "**/experimental/**",
     "**/Experimental/**",
     "build*/**",
+    # Test folders are outside lint scope, matching .lintrunner.toml.
+    "Testing/**",
     # excluded for the same reason MYPY excludes it: defensive patterns like
     # `if "x" in locals()` guards and re-match re-evaluation false-positive here.
     "Scripts/setup.py",
@@ -26,3 +28,6 @@ project-excludes = [
 # package resolve from Scripts/. coverage-tool is a pip package, not in-tree.
 search-path = ["Scripts", "src", "tools", "."]
 use-ignore-files = true
+
+# torch is an optional dependency of Scripts/benchmark_complex_simd.py only.
+ignore-missing-imports = ["torch", "torch.*"]

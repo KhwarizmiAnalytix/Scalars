@@ -54,8 +54,7 @@ enum class reduce_kind : std::uint8_t
     max
 };
 
-template <reduce_kind Kind>
-constexpr float reduce_identity()
+template <reduce_kind Kind> constexpr float reduce_identity()
 {
     if constexpr (Kind == reduce_kind::sum)
     {
@@ -111,9 +110,8 @@ id<MTLLibrary> library()
         id<MTLLibrary> l = [device() newLibraryWithSource:src options:compile_options() error:&err];
         if (l == nil)
         {
-            throw std::runtime_error(
-                "Metal kernel library compile failed: " +
-                std::string([[err localizedDescription] UTF8String]));
+            throw std::runtime_error("Metal kernel library compile failed: " +
+                                     std::string([[err localizedDescription] UTF8String]));
         }
         return l;
     }();
@@ -197,9 +195,8 @@ id<MTLComputePipelineState> pipeline_for(const std::string& function_name)
     id<MTLComputePipelineState> pso = [device() newComputePipelineStateWithFunction:fn error:&err];
     if (pso == nil)
     {
-        throw std::runtime_error(
-            "Metal pipeline creation failed for " + function_name + ": " +
-            std::string([[err localizedDescription] UTF8String]));
+        throw std::runtime_error("Metal pipeline creation failed for " + function_name + ": " +
+                                 std::string([[err localizedDescription] UTF8String]));
     }
 
     pipeline_cache().emplace(function_name, pso);
@@ -211,10 +208,13 @@ std::size_t bytes_per_elem(dtype type)
 {
     switch (type)
     {
-    case dtype::float32:  return 4;
-    case dtype::half:     return 2;
-    case dtype::bfloat16: return 2;
-    case dtype::complex64: return 8;
+    case dtype::float32:
+        return 4;
+    case dtype::half:
+    case dtype::bfloat16:
+        return 2;
+    case dtype::complex64:
+        return 8;
     }
     throw std::invalid_argument("Metal dispatch: unsupported dtype");
 }
@@ -270,11 +270,10 @@ id<MTLBuffer> make_buffer(buffer_cache& cache, const void* ptr, std::size_t byte
         }
         return found->second;
     }
-    id<MTLBuffer> buf =
-        [device() newBufferWithBytesNoCopy:const_cast<void*>(ptr)
-                                    length:length
-                                   options:MTLResourceStorageModeShared
-                               deallocator:nil];
+    id<MTLBuffer> buf = [device() newBufferWithBytesNoCopy:const_cast<void*>(ptr)
+                                                    length:length
+                                                   options:MTLResourceStorageModeShared
+                                               deallocator:nil];
     if (buf == nil)
     {
         throw std::invalid_argument(
@@ -289,7 +288,7 @@ std::size_t next_pow2(std::size_t n)
     std::size_t p = 1;
     while (p < n)
     {
-        p <<= 1;
+        p <<= 1u;
     }
     return p;
 }
@@ -346,16 +345,15 @@ id<MTLComputePipelineState> pipeline_for_fused_source(
         return it->second.pso;
     }
 
-    NSString* src = [[NSString alloc] initWithBytes:source.data()
+    NSString*      src = [[NSString alloc] initWithBytes:source.data()
                                              length:source.size()
                                            encoding:NSUTF8StringEncoding];
     NSError*       err = nil;
     id<MTLLibrary> lib = [device() newLibraryWithSource:src options:compile_options() error:&err];
     if (lib == nil)
     {
-        throw std::runtime_error(
-            "Metal fused kernel compile failed: " +
-            std::string([[err localizedDescription] UTF8String]));
+        throw std::runtime_error("Metal fused kernel compile failed: " +
+                                 std::string([[err localizedDescription] UTF8String]));
     }
     id<MTLFunction> fn =
         [lib newFunctionWithName:[NSString stringWithUTF8String:function_name.c_str()]];
@@ -366,9 +364,8 @@ id<MTLComputePipelineState> pipeline_for_fused_source(
     id<MTLComputePipelineState> pso = [device() newComputePipelineStateWithFunction:fn error:&err];
     if (pso == nil)
     {
-        throw std::runtime_error(
-            "Metal fused pipeline creation failed: " +
-            std::string([[err localizedDescription] UTF8String]));
+        throw std::runtime_error("Metal fused pipeline creation failed: " +
+                                 std::string([[err localizedDescription] UTF8String]));
     }
     order.push_front(key);
     map.emplace(key, fused_pipeline_entry{pso, order.begin()});
@@ -384,9 +381,9 @@ std::size_t reduce_threadgroup_size(id<MTLComputePipelineState> pso, std::size_t
         tg_size = pso.maxTotalThreadsPerThreadgroup;
     }
     std::size_t p = 1;
-    while ((p << 1) <= tg_size)
+    while ((p << 1u) <= tg_size)
     {
-        p <<= 1;
+        p <<= 1u;
     }
     tg_size = p;
     if (n < tg_size)
@@ -408,8 +405,8 @@ struct reduction_workspace
     {
         if (buffers[index] == nil || buffers[index].length < bytes)
         {
-            buffers[index] =
-                [device() newBufferWithLength:bytes options:MTLResourceStorageModeShared];
+            buffers[index] = [device() newBufferWithLength:bytes
+                                                   options:MTLResourceStorageModeShared];
             if (buffers[index] == nil)
             {
                 throw std::bad_alloc();
@@ -436,7 +433,7 @@ float reduce_buffer(
         std::string          function_name = std::string(kernel_name) + "_" + dtype_suffix(type);
         buffer_cache         inputs;
         id<MTLBuffer>        in = make_buffer(inputs, buffer, n_elems * bytes_per_elem(type));
-        id<MTLCommandBuffer> cb            = [command_queue() commandBuffer];
+        id<MTLCommandBuffer> cb = [command_queue() commandBuffer];
         // Each calling thread owns its scratch buffers. Every pass is encoded in
         // order, with Metal's tracked resource hazards between the encoders.
         thread_local reduction_workspace workspace;
@@ -541,11 +538,11 @@ void encode_dispatch(id<MTLCommandBuffer> cb,
 }
 
 void encode_fill(id<MTLCommandBuffer> cb,
-    void*                              out_buffer,
-    float                              value,
-    std::size_t                        n_elems,
-    dtype                              type,
-    buffer_cache&                      cache)
+    void*                             out_buffer,
+    float                             value,
+    std::size_t                       n_elems,
+    dtype                             type,
+    buffer_cache&                     cache)
 {
     if (n_elems == 0)
     {
@@ -558,9 +555,9 @@ void encode_fill(id<MTLCommandBuffer> cb,
 
     std::string                 function_name = std::string("fill_") + dtype_suffix(type);
     id<MTLComputePipelineState> pso           = pipeline_for(function_name);
-    uint32_t                    n32       = static_cast<uint32_t>(n_elems);
-    std::size_t const           buf_bytes = n_elems * bytes_per_elem(type);
-    buffer_cache* const         buffers   = &cache;
+    uint32_t                    n32           = static_cast<uint32_t>(n_elems);
+    std::size_t const           buf_bytes     = n_elems * bytes_per_elem(type);
+    buffer_cache* const         buffers       = &cache;
 
     encode_run(
         cb,
@@ -594,7 +591,7 @@ void encode_fused(id<MTLCommandBuffer> cb,
     }
 
     std::string                 function_name = std::string("fused_") + dtype_suffix(type);
-    id<MTLComputePipelineState> pso           = pipeline_for_fused_source(kernel_source, function_name);
+    id<MTLComputePipelineState> pso       = pipeline_for_fused_source(kernel_source, function_name);
     uint32_t                    n32       = static_cast<uint32_t>(n_elems);
     std::size_t const           buf_bytes = n_elems * bytes_per_elem(type);
     buffer_cache* const         buffers   = &cache;
@@ -606,7 +603,9 @@ void encode_fused(id<MTLCommandBuffer> cb,
           int idx = 0;
           for (int i = 0; i < n_in; ++i)
           {
-              [enc setBuffer:make_buffer(*buffers, in_buffers[i], buf_bytes) offset:0 atIndex:idx++];
+              [enc setBuffer:make_buffer(*buffers, in_buffers[i], buf_bytes)
+                      offset:0
+                     atIndex:idx++];
           }
           for (int j = 0; j < n_scalars; ++j)
           {
@@ -719,20 +718,28 @@ void execution_context::dispatch_fill(void* out, float value, std::size_t n, dty
 }
 
 void execution_context::dispatch_fused(std::string_view source,
-    const void* const*                                   inputs,
-    int                                                   n_in,
-    const float*                                          scalars,
-    int                                                   n_scalars,
-    void*                                                 out,
-    std::size_t                                           n,
-    dtype                                                 type)
+    const void* const*                                  inputs,
+    int                                                 n_in,
+    const float*                                        scalars,
+    int                                                 n_scalars,
+    void*                                               out,
+    std::size_t                                         n,
+    dtype                                               type)
 {
     if (n != 0)
     {
         @autoreleasepool
         {
-            encode_fused(
-                impl_->buffer(), source, inputs, n_in, scalars, n_scalars, out, n, type, impl_->buffers);
+            encode_fused(impl_->buffer(),
+                source,
+                inputs,
+                n_in,
+                scalars,
+                n_scalars,
+                out,
+                n,
+                type,
+                impl_->buffers);
         }
     }
 }
@@ -792,20 +799,19 @@ void dispatch_fill(void* out, float value, std::size_t n, dtype type)
     }
 }
 
-void dispatch_fused(std::string_view    source,
-    const void* const*                  inputs,
-    int                                 n_in,
-    const float*                        scalars,
-    int                                 n_scalars,
-    void*                               out,
-    std::size_t                         n,
-    dtype                               type)
+void dispatch_fused(std::string_view source,
+    const void* const*               inputs,
+    int                              n_in,
+    const float*                     scalars,
+    int                              n_scalars,
+    void*                            out,
+    std::size_t                      n,
+    dtype                            type)
 {
     if (n != 0)
     {
-        synchronous_dispatch([&](id<MTLCommandBuffer> cb, buffer_cache& buffers) {
-            encode_fused(cb, source, inputs, n_in, scalars, n_scalars, out, n, type, buffers);
-        });
+        synchronous_dispatch([&](id<MTLCommandBuffer> cb, buffer_cache& buffers)
+            { encode_fused(cb, source, inputs, n_in, scalars, n_scalars, out, n, type, buffers); });
     }
 }
 
@@ -832,13 +838,13 @@ void dispatch_fill(void* out, float value, std::size_t n)
 {
     dispatch_fill(out, value, n, dtype::float32);
 }
-void dispatch_fused(std::string_view    source,
-    const void* const*                  inputs,
-    int                                 n_in,
-    float const*                        scalars,
-    int                                 n_scalars,
-    void*                               out,
-    std::size_t                         n)
+void dispatch_fused(std::string_view source,
+    const void* const*               inputs,
+    int                              n_in,
+    float const*                     scalars,
+    int                              n_scalars,
+    void*                            out,
+    std::size_t                      n)
 {
     dispatch_fused(source, inputs, n_in, scalars, n_scalars, out, n, dtype::float32);
 }

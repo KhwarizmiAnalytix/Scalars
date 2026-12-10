@@ -1,13 +1,14 @@
 # SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
 
-# Compiler SIMD probes for Scalars, from Vectorization's include/Cmake/utils.cmake
-# (xsigma_/VECTORIZATION_ -> scalars_/SCALARS_). The Ubuntu GCC-version check and
-# INTERN_BUILD_MOBILE branch are omitted; they do not apply here.
+# Compiler SIMD probes for Scalars, from Vectorization's
+# include/Cmake/utils.cmake (xsigma_/VECTORIZATION_ -> scalars_/SCALARS_). The
+# Ubuntu GCC-version check and INTERN_BUILD_MOBILE branch are omitted; they do
+# not apply here.
 #
 # Requires SCALARS_CPU_BACKEND, SCALARS_MATH_BACKEND_RESOLVED, and
-# SCALARS_SVE_VECTOR_BITS to be defined.
-# Sets _scalars_has_{sse,avx,avx2,avx512,neon,sve} and SCALARS_SIMD_COMPILER_FLAGS.
+# SCALARS_SVE_VECTOR_BITS to be defined. Sets
+# _scalars_has_{sse,avx,avx2,avx512,neon,sve} and SCALARS_SIMD_COMPILER_FLAGS.
 include_guard(GLOBAL)
 
 include(CheckCXXSourceCompiles)
@@ -16,14 +17,14 @@ include(CMakePushCheckState)
 
 string(TOLOWER "${CMAKE_SYSTEM_PROCESSOR}" _scalars_vec_proc)
 if(_scalars_vec_proc MATCHES "^(x86_64|amd64|i686|i386)$")
-    set(_scalars_vec_is_x86 TRUE)
+  set(_scalars_vec_is_x86 TRUE)
 else()
-    set(_scalars_vec_is_x86 FALSE)
+  set(_scalars_vec_is_x86 FALSE)
 endif()
 if(_scalars_vec_proc MATCHES "^(aarch64|arm64)$")
-    set(_scalars_vec_is_aarch64 TRUE)
+  set(_scalars_vec_is_aarch64 TRUE)
 else()
-    set(_scalars_vec_is_aarch64 FALSE)
+  set(_scalars_vec_is_aarch64 FALSE)
 endif()
 
 set(_scalars_simd_active FALSE)
@@ -36,42 +37,42 @@ set(_scalars_has_sve 0)
 set(SCALARS_SIMD_COMPILER_FLAGS "")
 
 if(_scalars_vec_is_x86)
-    # ---[ Check if the compiler has SSE support.
-    cmake_push_check_state(RESET)
-    if(MSVC)
-        set(CMAKE_REQUIRED_FLAGS "/arch:SSE2")
-    else()
-        set(CMAKE_REQUIRED_FLAGS "-msse -msse2")
-    endif()
-    check_cxx_source_compiles(
-        "#include <immintrin.h>
+  # ---[ Check if the compiler has SSE support.
+  cmake_push_check_state(RESET)
+  if(MSVC)
+    set(CMAKE_REQUIRED_FLAGS "/arch:SSE2")
+  else()
+    set(CMAKE_REQUIRED_FLAGS "-msse -msse2")
+  endif()
+  check_cxx_source_compiles(
+    "#include <immintrin.h>
          int main() {
            __m128 a, b;
            a = _mm_set1_ps(1);
            _mm_add_ps(a, a);
            return 0;
          }"
-        SCALARS_COMPILER_SUPPORTS_SSE
-    )
-    if(SCALARS_COMPILER_SUPPORTS_SSE)
-        message(STATUS "Scalars: compiler supports SSE.")
-        if(SCALARS_CPU_BACKEND STREQUAL "sse")
-            set(_scalars_has_sse 1)
-            set(_scalars_simd_active TRUE)
-            set(SCALARS_SIMD_COMPILER_FLAGS "${CMAKE_REQUIRED_FLAGS}")
-        endif()
+    SCALARS_COMPILER_SUPPORTS_SSE
+  )
+  if(SCALARS_COMPILER_SUPPORTS_SSE)
+    message(STATUS "Scalars: compiler supports SSE.")
+    if(SCALARS_CPU_BACKEND STREQUAL "sse")
+      set(_scalars_has_sse 1)
+      set(_scalars_simd_active TRUE)
+      set(SCALARS_SIMD_COMPILER_FLAGS "${CMAKE_REQUIRED_FLAGS}")
     endif()
-    cmake_pop_check_state()
+  endif()
+  cmake_pop_check_state()
 
-    # ---[ Check if the compiler has AVX support.
-    cmake_push_check_state(RESET)
-    if(MSVC)
-        set(CMAKE_REQUIRED_FLAGS "/arch:AVX /D__F16C__")
-    else()
-        set(CMAKE_REQUIRED_FLAGS "-mavx -mf16c")
-    endif()
-    check_cxx_source_compiles(
-        "#include <immintrin.h>
+  # ---[ Check if the compiler has AVX support.
+  cmake_push_check_state(RESET)
+  if(MSVC)
+    set(CMAKE_REQUIRED_FLAGS "/arch:AVX /D__F16C__")
+  else()
+    set(CMAKE_REQUIRED_FLAGS "-mavx -mf16c")
+  endif()
+  check_cxx_source_compiles(
+    "#include <immintrin.h>
          int main() {
            __m256 a, b;
            a = _mm256_set1_ps(1);
@@ -79,27 +80,27 @@ if(_scalars_vec_is_x86)
            _mm256_add_ps(a, a);
            return 0;
          }"
-        SCALARS_COMPILER_SUPPORTS_AVX
-    )
-    if(SCALARS_COMPILER_SUPPORTS_AVX)
-        message(STATUS "Scalars: compiler supports AVX.")
-        if(SCALARS_CPU_BACKEND STREQUAL "avx")
-            set(_scalars_has_avx 1)
-            set(_scalars_simd_active TRUE)
-            set(SCALARS_SIMD_COMPILER_FLAGS "${CMAKE_REQUIRED_FLAGS}")
-        endif()
+    SCALARS_COMPILER_SUPPORTS_AVX
+  )
+  if(SCALARS_COMPILER_SUPPORTS_AVX)
+    message(STATUS "Scalars: compiler supports AVX.")
+    if(SCALARS_CPU_BACKEND STREQUAL "avx")
+      set(_scalars_has_avx 1)
+      set(_scalars_simd_active TRUE)
+      set(SCALARS_SIMD_COMPILER_FLAGS "${CMAKE_REQUIRED_FLAGS}")
     endif()
-    cmake_pop_check_state()
+  endif()
+  cmake_pop_check_state()
 
-    # ---[ Check if the compiler has AVX2 support.
-    cmake_push_check_state(RESET)
-    if(MSVC)
-        set(CMAKE_REQUIRED_FLAGS "/arch:AVX2 /D__F16C__")
-    else()
-        set(CMAKE_REQUIRED_FLAGS "-mavx2 -mf16c")
-    endif()
-    check_cxx_source_compiles(
-        "#include <immintrin.h>
+  # ---[ Check if the compiler has AVX2 support.
+  cmake_push_check_state(RESET)
+  if(MSVC)
+    set(CMAKE_REQUIRED_FLAGS "/arch:AVX2 /D__F16C__")
+  else()
+    set(CMAKE_REQUIRED_FLAGS "-mavx2 -mf16c")
+  endif()
+  check_cxx_source_compiles(
+    "#include <immintrin.h>
          int main() {
            __m256i a, b;
            a = _mm256_set1_epi8(1);
@@ -109,33 +110,35 @@ if(_scalars_vec_is_x86)
            _mm256_extract_epi64(x, 0);
            return 0;
          }"
-        SCALARS_COMPILER_SUPPORTS_AVX2
-    )
-    if(SCALARS_COMPILER_SUPPORTS_AVX2)
-        message(STATUS "Scalars: compiler supports AVX2.")
-        if(SCALARS_CPU_BACKEND STREQUAL "avx2")
-            # AVX2 implies AVX. Vectorization emits both defines from the backend name.
-            set(_scalars_has_avx 1)
-            set(_scalars_has_avx2 1)
-            set(_scalars_simd_active TRUE)
-            set(SCALARS_SIMD_COMPILER_FLAGS "${CMAKE_REQUIRED_FLAGS}")
-        endif()
+    SCALARS_COMPILER_SUPPORTS_AVX2
+  )
+  if(SCALARS_COMPILER_SUPPORTS_AVX2)
+    message(STATUS "Scalars: compiler supports AVX2.")
+    if(SCALARS_CPU_BACKEND STREQUAL "avx2")
+      # AVX2 implies AVX. Vectorization emits both defines from the backend
+      # name.
+      set(_scalars_has_avx 1)
+      set(_scalars_has_avx2 1)
+      set(_scalars_simd_active TRUE)
+      set(SCALARS_SIMD_COMPILER_FLAGS "${CMAKE_REQUIRED_FLAGS}")
     endif()
-    cmake_pop_check_state()
+  endif()
+  cmake_pop_check_state()
 
-    # ---[ Check if the compiler has AVX512 support.
-    # Compile-only: do not change this to check_cxx_source_runs(). Hosted CI
-    # can emit AVX-512 but typically has no avx512f silicon; a run-time probe
-    # would disable the backend.
-    cmake_push_check_state(RESET)
-    if(MSVC)
-        # /arch:AVX512 implies AVX512F, AVX512CD, AVX512BW, AVX512DQ, and AVX512VL.
-        set(CMAKE_REQUIRED_FLAGS "/arch:AVX512 /D__F16C__")
-    else()
-        set(CMAKE_REQUIRED_FLAGS "-mavx512f -mavx512dq -mavx512vl -mavx512bw -mavx512cd -mf16c")
-    endif()
-    check_cxx_source_compiles(
-        "#if defined(_MSC_VER)
+  # ---[ Check if the compiler has AVX512 support. Compile-only: do not change
+  # this to check_cxx_source_runs(). Hosted CI can emit AVX-512 but typically
+  # has no avx512f silicon; a run-time probe would disable the backend.
+  cmake_push_check_state(RESET)
+  if(MSVC)
+    # /arch:AVX512 implies AVX512F, AVX512CD, AVX512BW, AVX512DQ, and AVX512VL.
+    set(CMAKE_REQUIRED_FLAGS "/arch:AVX512 /D__F16C__")
+  else()
+    set(CMAKE_REQUIRED_FLAGS
+        "-mavx512f -mavx512dq -mavx512vl -mavx512bw -mavx512cd -mf16c"
+    )
+  endif()
+  check_cxx_source_compiles(
+    "#if defined(_MSC_VER)
          #include <intrin.h>
          #else
          #include <immintrin.h>
@@ -154,27 +157,27 @@ if(_scalars_vec_is_x86)
            __m512i r = _mm512_andnot_si512(a, a);
            return 0;
          }"
-        SCALARS_COMPILER_SUPPORTS_AVX512
-    )
-    if(SCALARS_COMPILER_SUPPORTS_AVX512)
-        message(STATUS "Scalars: compiler supports AVX-512.")
-        if(SCALARS_CPU_BACKEND STREQUAL "avx512")
-            set(_scalars_has_avx512 1)
-            set(_scalars_simd_active TRUE)
-            set(SCALARS_SIMD_COMPILER_FLAGS "${CMAKE_REQUIRED_FLAGS}")
-        endif()
+    SCALARS_COMPILER_SUPPORTS_AVX512
+  )
+  if(SCALARS_COMPILER_SUPPORTS_AVX512)
+    message(STATUS "Scalars: compiler supports AVX-512.")
+    if(SCALARS_CPU_BACKEND STREQUAL "avx512")
+      set(_scalars_has_avx512 1)
+      set(_scalars_simd_active TRUE)
+      set(SCALARS_SIMD_COMPILER_FLAGS "${CMAKE_REQUIRED_FLAGS}")
     endif()
-    cmake_pop_check_state()
+  endif()
+  cmake_pop_check_state()
 
-    # ---[ Check if the compiler has FMA support.
-    cmake_push_check_state(RESET)
-    if(MSVC)
-        set(CMAKE_REQUIRED_FLAGS "${SCALARS_SIMD_COMPILER_FLAGS} /D__FMA__")
-    else()
-        set(CMAKE_REQUIRED_FLAGS "${SCALARS_SIMD_COMPILER_FLAGS} -mfma")
-    endif()
-    check_cxx_source_compiles(
-        "#if defined(_MSC_VER)
+  # ---[ Check if the compiler has FMA support.
+  cmake_push_check_state(RESET)
+  if(MSVC)
+    set(CMAKE_REQUIRED_FLAGS "${SCALARS_SIMD_COMPILER_FLAGS} /D__FMA__")
+  else()
+    set(CMAKE_REQUIRED_FLAGS "${SCALARS_SIMD_COMPILER_FLAGS} -mfma")
+  endif()
+  check_cxx_source_compiles(
+    "#if defined(_MSC_VER)
          #include <intrin.h>
          #else
          #include <immintrin.h>
@@ -186,26 +189,26 @@ if(_scalars_vec_is_x86)
            a = _mm_fmadd_ps(a, b, b);
            return 0;
          }"
-        SCALARS_COMPILER_SUPPORTS_FMA
-    )
-    if(SCALARS_COMPILER_SUPPORTS_FMA)
-        message(STATUS "Scalars: compiler supports FMA.")
-        # Only apply -mfma when an x86 CPU SIMD backend was actually selected.
-        # This probe used to run unconditionally and leaked -mfma into every
-        # consumer, including CUDA/HIP host passes that do not use CPU SIMD.
-        if(_scalars_simd_active)
-            set(SCALARS_SIMD_COMPILER_FLAGS "${CMAKE_REQUIRED_FLAGS}")
-        endif()
+    SCALARS_COMPILER_SUPPORTS_FMA
+  )
+  if(SCALARS_COMPILER_SUPPORTS_FMA)
+    message(STATUS "Scalars: compiler supports FMA.")
+    # Only apply -mfma when an x86 CPU SIMD backend was actually selected. This
+    # probe used to run unconditionally and leaked -mfma into every consumer,
+    # including CUDA/HIP host passes that do not use CPU SIMD.
+    if(_scalars_simd_active)
+      set(SCALARS_SIMD_COMPILER_FLAGS "${CMAKE_REQUIRED_FLAGS}")
     endif()
-    cmake_pop_check_state()
+  endif()
+  cmake_pop_check_state()
 endif()
 
 if(_scalars_vec_is_x86)
-    # ---[ Check if the compiler has SVML support.
-    cmake_push_check_state(RESET)
-    set(CMAKE_REQUIRED_FLAGS "${SCALARS_SIMD_COMPILER_FLAGS}")
-    check_cxx_source_compiles(
-        "#if defined(_MSC_VER)
+  # ---[ Check if the compiler has SVML support.
+  cmake_push_check_state(RESET)
+  set(CMAKE_REQUIRED_FLAGS "${SCALARS_SIMD_COMPILER_FLAGS}")
+  check_cxx_source_compiles(
+    "#if defined(_MSC_VER)
          #include <intrin.h>
          #else
          #include <immintrin.h>
@@ -218,97 +221,99 @@ if(_scalars_vec_is_x86)
            b = _mm256_tanh_ps(a);
            return 0;
          }"
-        SCALARS_COMPILER_SUPPORTS_SVML_EXTENSIONS
-    )
-    cmake_pop_check_state()
+    SCALARS_COMPILER_SUPPORTS_SVML_EXTENSIONS
+  )
+  cmake_pop_check_state()
 
-    if(SCALARS_MATH_BACKEND_RESOLVED STREQUAL "svml")
-        find_package(SVML QUIET)
-        if(SVML_FOUND)
-            message(
-                STATUS
-                    "Scalars: SVML ThirdParty package found. Runtime files: ${SVML_RUNTIME_LIBRARIES}"
-            )
-        else()
-            message(
-                WARNING
-                    "SCALARS_MATH_BACKEND resolved to svml but ThirdParty SVML binaries were not found; "
-                    "falling back to the built-in vector math (auto). "
-                    "Ensure ThirdParty/svml/ contains the required libraries."
-            )
-        endif()
+  if(SCALARS_MATH_BACKEND_RESOLVED STREQUAL "svml")
+    find_package(SVML QUIET)
+    if(SVML_FOUND)
+      message(STATUS "Scalars: SVML ThirdParty package found. Runtime files: "
+                     "${SVML_RUNTIME_LIBRARIES}"
+      )
+    else()
+      message(
+        WARNING
+          "SCALARS_MATH_BACKEND resolved to svml but ThirdParty SVML binaries "
+          "were not found; falling back to the built-in vector math (auto). "
+          "Ensure ThirdParty/svml/ contains the required libraries."
+      )
     endif()
+  endif()
 endif()
 
 if(_scalars_vec_is_aarch64)
-    # ---[ AArch64 NEON. Probe armv8.2-a first, then baseline armv8-a.
-    cmake_push_check_state(RESET)
-    if(NOT MSVC)
-        check_cxx_compiler_flag("-march=armv8.2-a" _scalars_vec_neon_armv82)
-        if(_scalars_vec_neon_armv82)
-            set(CMAKE_REQUIRED_FLAGS "-march=armv8.2-a")
-        else()
-            set(CMAKE_REQUIRED_FLAGS "-march=armv8-a")
-        endif()
+  # ---[ AArch64 NEON. Probe armv8.2-a first, then baseline armv8-a.
+  cmake_push_check_state(RESET)
+  if(NOT MSVC)
+    check_cxx_compiler_flag("-march=armv8.2-a" _scalars_vec_neon_armv82)
+    if(_scalars_vec_neon_armv82)
+      set(CMAKE_REQUIRED_FLAGS "-march=armv8.2-a")
+    else()
+      set(CMAKE_REQUIRED_FLAGS "-march=armv8-a")
     endif()
-    check_cxx_source_compiles(
-        "#include <arm_neon.h>
+  endif()
+  check_cxx_source_compiles(
+    "#include <arm_neon.h>
          int main() {
            float32x4_t a = vdupq_n_f32(1.f);
            float32x4_t b = vfmaq_f32(a, a, a);
            (void)b;
            return 0;
          }"
-        SCALARS_COMPILER_SUPPORTS_NEON
-    )
-    if(SCALARS_COMPILER_SUPPORTS_NEON AND SCALARS_CPU_BACKEND STREQUAL "neon")
-        message(STATUS "Scalars: compiler supports AArch64 NEON.")
-        set(_scalars_has_neon 1)
-        set(_scalars_simd_active TRUE)
-        if(NOT MSVC)
-            set(SCALARS_SIMD_COMPILER_FLAGS "${CMAKE_REQUIRED_FLAGS}")
-        endif()
-    endif()
-    cmake_pop_check_state()
-
-    # ---[ AArch64 SVE. Width comes from SCALARS_SVE_VECTOR_BITS.
-    cmake_push_check_state(RESET)
+    SCALARS_COMPILER_SUPPORTS_NEON
+  )
+  if(SCALARS_COMPILER_SUPPORTS_NEON AND SCALARS_CPU_BACKEND STREQUAL "neon")
+    message(STATUS "Scalars: compiler supports AArch64 NEON.")
+    set(_scalars_has_neon 1)
+    set(_scalars_simd_active TRUE)
     if(NOT MSVC)
-        set(CMAKE_REQUIRED_FLAGS "-march=armv8-a+sve -msve-vector-bits=${SCALARS_SVE_VECTOR_BITS}")
+      set(SCALARS_SIMD_COMPILER_FLAGS "${CMAKE_REQUIRED_FLAGS}")
     endif()
-    check_cxx_source_compiles(
-        "#include <arm_sve.h>
+  endif()
+  cmake_pop_check_state()
+
+  # ---[ AArch64 SVE. Width comes from SCALARS_SVE_VECTOR_BITS.
+  cmake_push_check_state(RESET)
+  if(NOT MSVC)
+    set(CMAKE_REQUIRED_FLAGS
+        "-march=armv8-a+sve -msve-vector-bits=${SCALARS_SVE_VECTOR_BITS}"
+    )
+  endif()
+  check_cxx_source_compiles(
+    "#include <arm_sve.h>
          int main() {
            svbool_t pg = svptrue_b32();
            (void)pg;
            return 0;
          }"
-        SCALARS_COMPILER_SUPPORTS_SVE
+    SCALARS_COMPILER_SUPPORTS_SVE
+  )
+  if(SCALARS_COMPILER_SUPPORTS_SVE AND SCALARS_CPU_BACKEND STREQUAL "sve")
+    message(STATUS "Scalars: compiler supports AArch64 SVE "
+                   "(${SCALARS_SVE_VECTOR_BITS}-bit vector length)."
     )
-    if(SCALARS_COMPILER_SUPPORTS_SVE AND SCALARS_CPU_BACKEND STREQUAL "sve")
-        message(
-            STATUS
-                "Scalars: compiler supports AArch64 SVE (${SCALARS_SVE_VECTOR_BITS}-bit vector length)."
-        )
-        set(_scalars_has_sve 1)
-        set(_scalars_simd_active TRUE)
-        if(NOT MSVC)
-            set(SCALARS_SIMD_COMPILER_FLAGS "${CMAKE_REQUIRED_FLAGS}")
-        endif()
+    set(_scalars_has_sve 1)
+    set(_scalars_simd_active TRUE)
+    if(NOT MSVC)
+      set(SCALARS_SIMD_COMPILER_FLAGS "${CMAKE_REQUIRED_FLAGS}")
     endif()
-    cmake_pop_check_state()
+  endif()
+  cmake_pop_check_state()
 endif()
 
 if(USE_NATIVE_ARCH)
-    check_cxx_compiler_flag("-march=native" SCALARS_COMPILER_SUPPORTS_MARCH_NATIVE)
-    if(SCALARS_COMPILER_SUPPORTS_MARCH_NATIVE)
-        string(APPEND CMAKE_C_FLAGS " -march=native")
-        string(APPEND CMAKE_CXX_FLAGS " -march=native")
-    else()
-        message(WARNING "The compiler does not support -march=native. "
-                        "Turn off this warning by setting -DUSE_NATIVE_ARCH=OFF."
-        )
-    endif()
+  check_cxx_compiler_flag(
+    "-march=native" SCALARS_COMPILER_SUPPORTS_MARCH_NATIVE
+  )
+  if(SCALARS_COMPILER_SUPPORTS_MARCH_NATIVE)
+    string(APPEND CMAKE_C_FLAGS " -march=native")
+    string(APPEND CMAKE_CXX_FLAGS " -march=native")
+  else()
+    message(WARNING "The compiler does not support -march=native. "
+                    "Turn off this warning by setting -DUSE_NATIVE_ARCH=OFF."
+    )
+  endif()
 endif()
 
 unset(_scalars_vec_proc)

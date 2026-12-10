@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # SPDX-FileCopyrightText: Copyright (c) 2025-2026 XSigma
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 OR LicenseRef-Commercial
 
@@ -80,6 +79,7 @@ def main() -> None:
     compiler = shutil.which(args.cxx)
     if compiler is None:
         parser.error(f"C++ compiler not found: {args.cxx}")
+        return  # parser.error() exits; return narrows compiler for the checker.
     torch_include = Path(torch.__file__).parent / "include"
     torch_library = Path(torch.__file__).parent / "lib"
     if os.name == "nt":
@@ -132,6 +132,7 @@ def main() -> None:
             parser.error("ARM backends require an ARM host")
     else:
         parser.error(f"Unsupported benchmark architecture: {machine}")
+        return  # parser.error() exits; return keeps backend always bound.
     width = {"sse": 4, "avx": 8, "avx2": 8, "avx512": 16, "neon": 4, "sve": 4}[backend]
     if args.iterations <= 0 or any(n <= 0 or n % width for n in args.elements):
         parser.error(

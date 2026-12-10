@@ -89,8 +89,8 @@ template <> struct ieee_traits<double>
 // with the quadrant in *quadrant. Eigen's trig_reduce_huge.
 inline float trig_reduce_huge(float xf, std::int32_t* quadrant)
 {
-    const double        pio2_62       = 3.4061215800865545e-19;  // pi/2 * 2^-62
-    const std::uint64_t zero_dot_five = std::uint64_t(1) << 61;  // 0.5 in 2.62 fixed point
+    const double        pio2_62       = 3.4061215800865545e-19;   // pi/2 * 2^-62
+    const std::uint64_t zero_dot_five = std::uint64_t(1) << 61u;  // 0.5 in 2.62 fixed point
 
     // 192 bits of 2/pi, replicated in packets of 8 for aligned reads.
     static const std::uint32_t two_over_pi[] = {0x00000028,
@@ -123,22 +123,22 @@ inline float trig_reduce_huge(float xf, std::int32_t* quadrant)
     std::uint32_t xi = 0;
     std::memcpy(&xi, &xf, sizeof(xi));
     // -118 = -126 + 8: the exponent, plus 8 to align the bits of 2/pi on 8 bits.
-    const std::uint32_t e = (xi >> 23) - 118;
-    xi                    = ((xi & 0x007fffffu) | 0x00800000u) << (e & 0x7);
+    const std::uint32_t e = (xi >> 23u) - 118u;
+    xi                    = ((xi & 0x007fffffu) | 0x00800000u) << (e & 0x7u);
 
-    const std::uint32_t i        = e >> 3;
+    const std::uint32_t i        = e >> 3u;
     const std::uint32_t twoopi_1 = two_over_pi[i - 1];
     const std::uint32_t twoopi_2 = two_over_pi[i + 3];
     const std::uint32_t twoopi_3 = two_over_pi[i + 7];
 
     // x * 2/pi in 2.62 fixed point.
     std::uint64_t p = std::uint64_t(xi) * twoopi_3;
-    p               = std::uint64_t(xi) * twoopi_2 + (p >> 32);
-    p               = (std::uint64_t(xi * twoopi_1) << 32) + p;
+    p               = std::uint64_t(xi) * twoopi_2 + (p >> 32u);
+    p               = (std::uint64_t(xi * twoopi_1) << 32u) + p;
 
-    const std::uint64_t q = (p + zero_dot_five) >> 62;
+    const std::uint64_t q = (p + zero_dot_five) >> 62u;
     *quadrant             = static_cast<std::int32_t>(q);
-    p -= q << 62;
+    p -= q << 62u;
     return static_cast<float>(static_cast<double>(static_cast<std::int64_t>(p)) * pio2_62);
 }
 
@@ -171,7 +171,10 @@ template <class O> struct packet_math
     SCALARS_FORCE_INLINE static V zero() { return O::zero(); }
     SCALARS_FORCE_INLINE static V one() { return O::set(T(1)); }
     SCALARS_FORCE_INLINE static V inf() { return O::set(std::numeric_limits<T>::infinity()); }
-    SCALARS_FORCE_INLINE static V sign_mask() { return bits(U(1) << (kBits - 1)); }
+    // U(1) << n with an unsigned shift count, for exponent and mantissa masks.
+    static constexpr U bit_at(int n) { return U(1) << unsigned(n); }
+
+    SCALARS_FORCE_INLINE static V sign_mask() { return bits(bit_at(kBits - 1)); }
     SCALARS_FORCE_INLINE static V abs(V x) { return O::bandnot(x, sign_mask()); }
     SCALARS_FORCE_INLINE static V negate(V x) { return O::bxor(x, sign_mask()); }
     SCALARS_FORCE_INLINE static V sign_of(V x) { return O::band(x, sign_mask()); }
@@ -188,7 +191,7 @@ template <class O> struct packet_math
     {
         // Bit 0 moves to the lowest exponent bit, so the lane is 0 or the smallest normal and
         // the compare holds under flush-to-zero as well.
-        return O::eq(O::band(shl<kMant>(n), bits(U(1) << kMant)), zero());
+        return O::eq(O::band(shl<kMant>(n), bits(bit_at(kMant))), zero());
     }
 
     SCALARS_FORCE_INLINE static V madd(V a, V b, V c) { return O::fma(a, b, c); }
@@ -231,17 +234,17 @@ template <class O> struct packet_math
     static V frexp(V a, V& exponent)
     {
         constexpr int kExpBits      = kBits - kMant - 1;
-        constexpr U   kSignMantMask = ~(((U(1) << kExpBits) - U(1)) << kMant);
+        constexpr U   kSignMantMask = ~((bit_at(kExpBits) - U(1)) << unsigned(kMant));
         const V       normal_min    = cst(std::numeric_limits<T>::min());
         const V       is_denormal   = O::lt(abs(a), normal_min);
-        const V normalized_a  = O::select(is_denormal, O::mul(a, cst(T(U(1) << (kMant + 1)))), a);
+        const V normalized_a  = O::select(is_denormal, O::mul(a, cst(T(bit_at(kMant + 1)))), a);
         const V normal_offset = cst(-T(kBias - 1));
         const V exponent_offset =
             O::select(is_denormal, O::add(normal_offset, cst(-T(kMant + 1))), normal_offset);
 
         exponent = int_to_float(shr<kMant>(abs(normalized_a)));
         const V is_zero_or_not_finite =
-            O::bor(O::eq(a, zero()), O::eq(exponent, cst(T((1 << kExpBits) - 1))));
+            O::bor(O::eq(a, zero()), O::eq(exponent, cst(T(bit_at(kExpBits) - U(1)))));
         const V m = O::select(is_zero_or_not_finite,
             a,
             O::bor(O::band(normalized_a, bits(kSignMantMask)), cst(T(0.5))));
@@ -254,8 +257,8 @@ template <class O> struct packet_math
     static V ldexp(V a, V exponent)
     {
         constexpr int kExpBits = kBits - kMant - 1;
-        const V       max_exp  = cst(T((1 << kExpBits) + (kMant - 1)));  // 278 / 2099
-        const V       last_max = cst(T(kBias - 1));                      // 126 / 1022
+        const V       max_exp  = cst(T(bit_at(kExpBits) + U(kMant - 1)));  // 278 / 2099
+        const V       last_max = cst(T(kBias - 1));                        // 126 / 1022
         const V       e        = float_to_int(O::min(O::max(exponent, negate(max_exp)), max_exp));
         const V       b        = float_to_int(O::min(O::max(exponent, negate(last_max)), last_max));
         const V       t        = O::bandnot(O::isub(e, b), bits(U(1)));               // even
@@ -421,7 +424,7 @@ template <class O> struct packet_math
     {
         constexpr U kSqrtHalfBits = kFloat ? U(0x3f3504f3u) : U(0x3FE6A09E667F3BCDull);
         constexpr U kOneBits      = kFloat ? U(0x3f800000u) : U(0x3FF0000000000000ull);
-        constexpr U kMantMask     = (U(1) << kMant) - U(1);
+        constexpr U kMantMask     = bit_at(kMant) - U(1);
 
         // Below the smallest normal also catches zero, negative values and NaN.
         const V    is_denormal = O::nge(v, cst(std::numeric_limits<T>::min()));
@@ -430,7 +433,7 @@ template <class O> struct packet_math
         V vi = v;
         if (any_special)
         {
-            vi = O::select(is_denormal, O::mul(v, cst(T(U(1) << kMant))), vi);
+            vi = O::select(is_denormal, O::mul(v, cst(T(bit_at(kMant)))), vi);
         }
 
         // Biasing the bit pattern puts the [sqrt(1/2), sqrt(2)) half-octave boundary on an

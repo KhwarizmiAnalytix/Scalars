@@ -1,15 +1,19 @@
-#!/usr/bin/env python3
-"""Run the shared Logging lint policy (checks configuration before linting)."""
+"""Run lintrunner with this repository's .lintrunner.toml."""
+
+from __future__ import annotations
 
 import argparse
+import os
+import shutil
 import subprocess
 import sys
+from collections.abc import Sequence
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def main(argv=None):
+def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--init", action="store_true")
     parser.add_argument("--all-files", action="store_true")
@@ -18,7 +22,7 @@ def main(argv=None):
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("paths", nargs="*")
     args = parser.parse_args(argv)
-    flags = []
+    flags: list[str] = []
     if args.take:
         flags += ["--take", args.take]
     if args.init:
@@ -30,19 +34,24 @@ def main(argv=None):
             flags.append("--apply-patches")
         flags += args.paths
     command = [
-        sys.executable,
-        "-m",
-        "lint_tool",
-        "policy",
-        "run",
-        str(ROOT),
-        "--",
+        shutil.which("lintrunner") or "lintrunner",
+        # One token: a separate value would let lintrunner read a following
+        # subcommand such as `init` as a second config file.
+        "--configs=.lintrunner.toml",
         *flags,
     ]
     print("Running:", subprocess.list2cmdline(command), flush=True)
-    return (
-        0 if args.dry_run else subprocess.run(command, cwd=ROOT, check=False).returncode
-    )
+    if args.dry_run:
+        return 0
+    env = {
+        **os.environ,
+        "LINTRUNNER_HOST_ROOT": str(ROOT),
+        # Linters run `python3 -m lint_tool...`; prefer this interpreter.
+        "PATH": str(Path(sys.executable).parent)
+        + os.pathsep
+        + os.environ.get("PATH", ""),
+    }
+    return subprocess.run(command, cwd=ROOT, env=env, check=False).returncode
 
 
 if __name__ == "__main__":

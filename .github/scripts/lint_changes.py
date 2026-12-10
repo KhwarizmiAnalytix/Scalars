@@ -28,17 +28,23 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from typing import Any
 
 FORMATTER_EXTENSIONS = "h,hpp,hxx,c,cc,cpp,cxx,cu,cuh"
+Finding = dict[str, Any]
 FindingKey = tuple[str, str, str, str, str]
 
 
-def run(cmd: list[str], cwd: Path, check: bool = True) -> subprocess.CompletedProcess[str]:
+def run(
+    cmd: list[str], cwd: Path, check: bool = True
+) -> subprocess.CompletedProcess[str]:
     return subprocess.run(cmd, cwd=cwd, check=check, text=True, capture_output=True)
 
 
 def changed_files(root: Path, base: str) -> list[str]:
-    out = run(["git", "diff", "--name-only", "--diff-filter=ACMR", f"{base}...HEAD"], root)
+    out = run(
+        ["git", "diff", "--name-only", "--diff-filter=ACMR", f"{base}...HEAD"], root
+    )
     return [line for line in out.stdout.splitlines() if line.strip()]
 
 
@@ -46,12 +52,16 @@ def merge_base(root: Path, base: str) -> str:
     return run(["git", "merge-base", base, "HEAD"], root).stdout.strip()
 
 
-def lint(tree: Path, paths: list[str], skip: list[str], configure: str | None) -> list[dict]:
+def lint(
+    tree: Path, paths: list[str], skip: list[str], configure: str | None
+) -> list[Finding]:
     existing = [p for p in paths if (tree / p).is_file()]
     if not existing:
         return []
     if configure:
-        result = subprocess.run(configure, cwd=tree, shell=True, text=True, capture_output=True)
+        result = subprocess.run(
+            configure, cwd=tree, shell=True, text=True, capture_output=True
+        )
         if result.returncode != 0:
             sys.stderr.write(result.stdout + result.stderr)
             raise SystemExit(f"configure command failed in {tree}")
@@ -70,7 +80,9 @@ def lint(tree: Path, paths: list[str], skip: list[str], configure: str | None) -
             path = finding.get("path")
             if path:
                 try:
-                    finding["path"] = Path(path).resolve().relative_to(resolved_tree).as_posix()
+                    finding["path"] = (
+                        Path(path).resolve().relative_to(resolved_tree).as_posix()
+                    )
                 except ValueError:
                     pass
             findings.append(finding)
@@ -80,7 +92,7 @@ def lint(tree: Path, paths: list[str], skip: list[str], configure: str | None) -
     return findings
 
 
-def key(finding: dict) -> FindingKey:
+def key(finding: Finding) -> FindingKey:
     return (
         str(finding.get("path") or ""),
         str(finding.get("code") or ""),
@@ -90,7 +102,7 @@ def key(finding: dict) -> FindingKey:
     )
 
 
-def new_findings(base: list[dict], head: list[dict]) -> list[dict]:
+def new_findings(base: list[Finding], head: list[Finding]) -> list[Finding]:
     remaining = collections.Counter(key(f) for f in base)
     fresh = []
     for finding in head:
@@ -149,8 +161,10 @@ def main() -> int:
         diff = check_format(root, base, clang_format)
         if diff:
             failed = True
-            print("::error::Changed lines are not clang-formatted. Run "
-                  f"`git clang-format --binary .lintbin/clang-format {base}`.")
+            print(
+                "::error::Changed lines are not clang-formatted. Run "
+                f"`git clang-format --binary .lintbin/clang-format {base}`."
+            )
             print(diff)
         else:
             print("clang-format: changed lines are formatted.")
@@ -171,13 +185,20 @@ def main() -> int:
         shutil.rmtree(worktree, ignore_errors=True)
 
     fresh = new_findings(base_findings, head_findings)
-    print(f"lintrunner: {len(head_findings)} finding(s) in changed files at HEAD, "
-          f"{len(base_findings)} at the merge base, {len(fresh)} new.")
+    print(
+        f"lintrunner: {len(head_findings)} finding(s) in changed files at HEAD, "
+        f"{len(base_findings)} at the merge base, {len(fresh)} new."
+    )
     for f in fresh:
         location = f"{f.get('path')}:{f.get('line') or ''}"
-        print(f"::error file={f.get('path')},line={f.get('line') or 1}::"
-              f"[{f.get('code')}/{f.get('name')}] {f.get('description') or ''}")
-        print(f"  {location} [{f.get('code')}/{f.get('name')}] {f.get('description') or ''}")
+        print(
+            f"::error file={f.get('path')},line={f.get('line') or 1}::"
+            f"[{f.get('code')}/{f.get('name')}] {f.get('description') or ''}"
+        )
+        print(
+            f"  {location} [{f.get('code')}/{f.get('name')}] "
+            f"{f.get('description') or ''}"
+        )
     return 1 if failed or fresh else 0
 
 

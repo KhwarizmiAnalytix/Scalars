@@ -10,8 +10,9 @@ import os
 import re
 import shutil
 import subprocess
+from collections.abc import Callable
 from pathlib import Path
-from typing import Optional
+from typing import Any, Optional
 
 from .options import OPTIONS
 
@@ -226,10 +227,12 @@ def print_help() -> None:
     print("\nSupported setup actions (combine with dots):")
     print("  config.build.test, install, cleanbuild, verifycache, verifytoolchain")
     print(
-        "  python Scripts/setup.py config.build.test.release.ninja.clang --build-dir build"
+        "  python Scripts/setup.py config.build.test.release.ninja.clang "
+        "--build-dir build"
     )
     print(
-        "  python Scripts/setup.py install.release --build-dir build --install-prefix install"
+        "  python Scripts/setup.py install.release --build-dir build "
+        "--install-prefix install"
     )
     print("\nOfficial named options:")
     print(argument_parser().format_help())
@@ -238,7 +241,8 @@ def print_help() -> None:
 def print_bazel_help() -> None:
     print("\nSupported Bazel actions: config.build.test, clean, coverage")
     print(
-        "  python Scripts/setup_bazel.py build.test --target //Testing/... --compiler default"
+        "  python Scripts/setup_bazel.py build.test --target //Testing/... "
+        "--compiler default"
     )
     print(argument_parser(bazel=True).format_help())
 
@@ -254,7 +258,9 @@ def _reject_raw(arguments: list[str], parser: argparse.ArgumentParser) -> None:
             )
 
 
-def parse_options(arguments: list[str], bazel: bool = False):
+def parse_options(
+    arguments: list[str], bazel: bool = False
+) -> tuple[argparse.Namespace, list[str]]:
     """Parse only declared options, retaining documented dotted legacy flags."""
     parser = argument_parser(bazel)
     _reject_raw(arguments, parser)
@@ -275,7 +281,14 @@ def parse_options(arguments: list[str], bazel: bool = False):
     return options, remaining
 
 
-def validate_legacy(tokens, flags_factory, parser):
+FlagsFactory = Callable[[list[str]], Any]
+
+
+def validate_legacy(
+    tokens: list[str],
+    flags_factory: FlagsFactory,
+    parser: argparse.ArgumentParser,
+) -> None:
     """Reject misspelled actions rather than silently ignoring them."""
     flags = flags_factory([])
     allowed = set(
@@ -365,7 +378,7 @@ def validate_legacy(tokens, flags_factory, parser):
         parser.error(f"unrecognized action or flag {token!r}; see --help")
 
 
-def _run(command: list[str], **kwargs) -> subprocess.CompletedProcess:
+def _run(command: list[str], **kwargs: Any) -> subprocess.CompletedProcess[Any]:
     return subprocess.run(command, check=True, **kwargs)
 
 
@@ -418,8 +431,8 @@ def _dispatch_exact(arguments: list[str]) -> Optional[int]:
     return None
 
 
-def _definitions(options) -> list[str]:
-    definitions = []
+def _definitions(options: argparse.Namespace) -> list[str]:
+    definitions: list[str] = []
     for option in OPTIONS:
         value = getattr(options, option["name"].replace("-", "_"))
         if value is None:
@@ -434,7 +447,9 @@ def _definitions(options) -> list[str]:
     return definitions
 
 
-def _explicit_legacy_definitions(tokens, flags_factory):
+def _explicit_legacy_definitions(
+    tokens: list[str], flags_factory: FlagsFactory
+) -> list[str]:
     """Translate explicit dotted feature choices without overriding project defaults."""
     # The legacy flags processor only recognizes "config"/"build"/"test" among
     # action tokens; the newer actions below (install, clean, ...) make it
@@ -445,7 +460,8 @@ def _explicit_legacy_definitions(tokens, flags_factory):
     with contextlib.redirect_stdout(io.StringIO()):
         baseline = flags_factory(["config"])
         selected = flags_factory(legacy_tokens or ["config"])
-        baseline_flags, selected_flags = [], []
+        baseline_flags: list[str] = []
+        selected_flags: list[str] = []
         baseline.create_cmake_flags(baseline_flags, "Release", os.name)
         selected.create_cmake_flags(selected_flags, "Release", os.name)
     defaults = dict(flag.split("=", 1) for flag in baseline_flags)
@@ -456,7 +472,7 @@ def _explicit_legacy_definitions(tokens, flags_factory):
     ]
 
 
-def _configuration(build, requested):
+def _configuration(build: Path, requested: Optional[str]) -> str:
     if requested:
         return requested
     cache = build / "CMakeCache.txt"
@@ -493,7 +509,7 @@ def verify_cache(build: Path, target: str, parallel: int) -> None:
 
 
 def verify_toolchain(build: Path, expected: str, generator: str = "Ninja") -> None:
-    """Verify the realized generator and compiler rather than trusting a matrix label."""
+    """Verify the realized generator and compiler, not just a matrix label."""
     cache = (build / "CMakeCache.txt").read_text(encoding="utf-8")
     if not re.search(
         rf"^CMAKE_GENERATOR:INTERNAL={re.escape(generator)}$", cache, re.M
@@ -524,11 +540,11 @@ def verify_toolchain(build: Path, expected: str, generator: str = "Ninja") -> No
 
 
 def dispatch(
-    arguments,
-    root=None,
-    flags_factory=None,
-    configuration_factory=None,
-    parse_legacy=None,
+    arguments: list[str],
+    root: Optional[Path] = None,
+    flags_factory: Optional[FlagsFactory] = None,
+    configuration_factory: Optional[Callable[[list[str]], Any]] = None,
+    parse_legacy: Optional[Callable[[list[str]], list[str]]] = None,
 ) -> Optional[int]:
     """Execute documented named options, leaving existing dotted usage compatible."""
     exact = _dispatch_exact(arguments)
@@ -538,11 +554,12 @@ def dispatch(
     arguments, overrides = split_cmake_args(arguments)
     if arguments == ["--help"]:
         return None
+    parser = argument_parser()
     if flags_factory is None or configuration_factory is None or parse_legacy is None:
-        argument_parser().error("specify an action such as config.build.test")
+        parser.error("specify an action such as config.build.test")
+        return 2  # parser.error() exits with status 2; return narrows the types.
     options, remaining = parse_options(arguments)
     tokens = parse_legacy(remaining)
-    parser = argument_parser()
     validate_legacy(tokens, flags_factory, parser)
     modern = (
         "msvc" in tokens
@@ -557,7 +574,7 @@ def dispatch(
     phases = set(tokens) & ACTIONS
     if not phases:
         parser.error("specify an action such as config.build.test")
-    root = Path(root).resolve()
+    root = Path(root or Path(__file__).resolve().parents[2]).resolve()
     source = Path(options.source_dir).resolve() if options.source_dir else root
     build = (
         Path(options.build_dir).resolve() if options.build_dir else root / "build_ninja"
@@ -651,14 +668,14 @@ def dispatch(
         try:
             if analysis:
                 os.chdir(build)
-            if "cppcheck" in analysis:
-                result = configuration.cppcheck(str(source), str(build))
+            if configuration is not None and "cppcheck" in analysis:
+                result = int(configuration.cppcheck(str(source), str(build)))
                 if result:
                     return result
             if "verifycache" in phases:
                 verify_cache(
                     build,
-                    options.target[0] if options.target else None,
+                    options.target[0] if options.target else "",
                     options.parallel,
                 )
             if "test" in phases:
@@ -692,7 +709,7 @@ def dispatch(
                     method = getattr(configuration, action, None)
                     if method is None:
                         continue
-                    result = (
+                    result = int(
                         method(str(build))
                         if action == "benchmark"
                         else method(str(source))
@@ -711,7 +728,9 @@ def dispatch(
         return 1
 
 
-def dispatch_bazel(arguments, root=None, force=False) -> Optional[int]:
+def dispatch_bazel(
+    arguments: list[str], root: Optional[Path] = None, force: bool = False
+) -> Optional[int]:
     """Run the documented Bazel actions without accepting raw Bazel arguments."""
     if arguments == ["--help"]:
         print_bazel_help()
@@ -756,7 +775,7 @@ def dispatch_bazel(arguments, root=None, force=False) -> Optional[int]:
         prefix.append("--batch")
     if options.output_root:
         prefix.append("--output_user_root=" + str(Path(options.output_root).resolve()))
-    settings = []
+    settings: list[str] = []
     mode = options.compilation_mode or (
         "dbg" if "debug" in tokens else "opt" if "release" in tokens else None
     )
