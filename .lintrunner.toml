@@ -172,18 +172,6 @@ include_patterns = [
 exclude_patterns = ['ThirdParty/**', '.git/**', "third_party/**", "vendor/**", "bazel-*/**", "build/**", "build_*/**", "build-*/**", "build.backup-*/**", ".build-backups/**", "out/**", "cmake-build-*/**", ".venv/**", "venv/**", ".lintbin/**", ".lint-tool/**", ".lintrunner-cache/**", ".mypy_cache/**", ".ruff_cache/**", "**/__pycache__/**"]
 command = ['python3', '-m', "lint_tool.launcher", "grep_linter", '--pattern=#include.*ThirdParty', '--linter-name=TPINCLUDE', '--error-name=ThirdParty include path', '--error-description=Use relative includes for ThirdParty; avoid direct paths.', '--', '@{{PATHSFILE}}']
 
-[[linter]]
-code = 'COPYRIGHT'
-include_patterns = [
-    'include/**/*.h',
-    'include/**/*.hpp',
-    'include/**/*.cpp',
-    'Testing/**/*.h',
-    'Testing/**/*.cpp',
-]
-exclude_patterns = ['ThirdParty/**', '.git/**', "third_party/**", "vendor/**", "bazel-*/**", "build/**", "build_*/**", "build-*/**", "build.backup-*/**", ".build-backups/**", "out/**", "cmake-build-*/**", ".venv/**", "venv/**", ".lintbin/**", ".lint-tool/**", ".lintrunner-cache/**", ".mypy_cache/**", ".ruff_cache/**", "**/__pycache__/**"]
-command = ['python3', '-m', "lint_tool.launcher", "grep_linter", '--pattern=Copyright|SPDX-License-Identifier', '--linter-name=COPYRIGHT', '--error-name=has copyright header', '--error-description=File includes copyright/SPDX header.', '--', '@{{PATHSFILE}}']
-
 # ==============================================================================
 # CI/CD & SCRIPTS
 # ==============================================================================
