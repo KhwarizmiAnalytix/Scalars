@@ -82,7 +82,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: KhwarizmiAnalytix/lint-tool
-          ref: d30eedce98f3d5d9908f31cb94936aea40f3299d
+          ref: 1b213e9d09e08f691e0df1ac68701a51b27f739b
           path: .lint-tool
 
       - uses: actions/setup-python@v7
