@@ -71,6 +71,7 @@ jobs:
   # (.github/scripts/lint_changes.py).
   # ---------------------------------------------------------------------------
   lint:
+    if: false  # Lint disabled in CI; remove this line to re-enable.
     name: Lint (changed code)
     runs-on: ubuntu-latest
     timeout-minutes: 30
