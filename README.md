@@ -1,5 +1,14 @@
 # Scalars
 
+[![CI](https://github.com/KhwarizmiAnalytix/Scalars/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/KhwarizmiAnalytix/Scalars/actions/workflows/ci.yml)
+[![Toolchains](https://github.com/KhwarizmiAnalytix/Scalars/actions/workflows/toolchains.yml/badge.svg?branch=main)](https://github.com/KhwarizmiAnalytix/Scalars/actions/workflows/toolchains.yml)
+[![Coverage](https://codecov.io/gh/KhwarizmiAnalytix/Scalars/branch/main/graph/badge.svg)](https://app.codecov.io/gh/KhwarizmiAnalytix/Scalars)
+[![C++20](https://img.shields.io/badge/C%2B%2B-20-blue.svg)](CMakeLists.txt)
+[![Platforms: Linux, macOS, Windows](https://img.shields.io/badge/platform-Linux%20%7C%20macOS%20%7C%20Windows-lightgrey.svg)](https://github.com/KhwarizmiAnalytix/Scalars/actions/workflows/ci.yml)
+[![License: noncommercial or commercial](https://img.shields.io/badge/license-noncommercial%20%2F%20commercial-blue.svg)](LICENSE)
+
+[Quick start](#quick-start) · [Documentation](docs) · [Issues](https://github.com/KhwarizmiAnalytix/Scalars/issues)
+
 Scalars is a C++20 library for **half**, **bfloat16**, and **complex numbers**, with
 scalar math, type traits, promotion, explicit casts, dtype metadata, and CPU/GPU
 kernel primitives. Use it as the scalar and SIMD foundation of numerical code,
@@ -9,7 +18,7 @@ The main entry points are **`<scalars.h>`**, **namespace `scalars`**, and the CM
 target **`Scalars::Scalars`**. SIMD, vector algorithms, and GPU dispatch have
 separate headers described below.
 
-[Quick start](#quick-start) · [Public API](#public-headers-and-api) ·
+[Public API](#public-headers-and-api) ·
 [CPU SIMD](#cpu-simd-and-vector-algorithms) · [GPU](#gpu-entry-points) ·
 [Build and tests](#build-test-and-development-options)
 
@@ -523,6 +532,11 @@ Source changes relevant to existing consumers:
   enables every lane.
 - Complex arithmetic/component helpers and `bit_cast` carry host/device
   annotations for CUDA/HIP compilation.
+
+## Related projects
+
+- [LinearAlgebra](https://github.com/KhwarizmiAnalytix/LinearAlgebra): dense linear algebra on CPU and GPU
+- [Vectorization](https://github.com/KhwarizmiAnalytix/Vectorization): vectorized expressions on CPU and GPU
 
 ## License and provenance
 
