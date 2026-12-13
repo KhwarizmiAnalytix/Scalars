@@ -27,7 +27,7 @@ class setup_tests(unittest.TestCase):
         values = dict(arg[2:].split("=", 1) for arg in command)
         return flags, values, build_type
 
-    def test_defaults_match_cmake(self):
+    def test_defaults_match_cmake(self) -> None:
         _, values, build_type = self.flags("config.build.test")
         self.assertEqual(values["BUILD_SHARED_LIBS"], "ON")
         self.assertEqual(values["SCALARS_ENABLE_TESTING"], "ON")
@@ -40,7 +40,7 @@ class setup_tests(unittest.TestCase):
         for name in values:
             self.assertIn(name, cmake)
 
-    def test_static_cxx23_and_lto(self):
+    def test_static_cxx23_and_lto(self) -> None:
         flags, values, _ = self.flags("config.build.test.static.cxx23", "--lto.ipo")
         self.assertEqual(values["BUILD_SHARED_LIBS"], "OFF")
         self.assertEqual(values["SCALARS_CXX_STANDARD"], "23")
@@ -48,31 +48,31 @@ class setup_tests(unittest.TestCase):
         self.assertIn("_static", flags.builder_suffix)
         self.assertIn("_cxx23", flags.builder_suffix)
 
-    def test_sanitizer_enables_debug(self):
+    def test_sanitizer_enables_debug(self) -> None:
         _, values, build_type = self.flags("config.build.test", "--sanitizer.undefined")
         self.assertEqual(values["SCALARS_ENABLE_SANITIZER"], "ON")
         self.assertEqual(values["SCALARS_SANITIZER_TYPE"], "undefined")
         self.assertEqual(build_type, "Debug")
 
-    def test_linker_default_and_cache_toggle(self):
+    def test_linker_default_and_cache_toggle(self) -> None:
         _, values, _ = self.flags("config.cache", "--linker.default")
         self.assertEqual(values["SCALARS_LINKER_CHOICE"], "default")
         self.assertEqual(values["SCALARS_ENABLE_CACHE"], "OFF")
 
-    def test_gtest_toggle(self):
+    def test_gtest_toggle(self) -> None:
         _, values, _ = self.flags("config.gtest")
         self.assertEqual(values["SCALARS_ENABLE_GTEST"], "OFF")
 
-    def test_benchmark_toggle(self):
+    def test_benchmark_toggle(self) -> None:
         _, values, _ = self.flags("config.benchmark")
         self.assertEqual(values["SCALARS_ENABLE_BENCHMARK"], "ON")
 
-    def test_cpu_backend_defaults_to_empty(self):
+    def test_cpu_backend_defaults_to_empty(self) -> None:
         _, values, _ = self.flags("config.build.test")
         self.assertNotIn("SCALARS_CPU_BACKEND", values)
         self.assertNotIn("SCALARS_GPU_BACKEND", values)
 
-    def test_cpu_and_gpu_backend_tokens(self):
+    def test_cpu_and_gpu_backend_tokens(self) -> None:
         _, values, _ = self.flags("config.avx2.metal")
         self.assertEqual(values["SCALARS_CPU_BACKEND"], "avx2")
         self.assertEqual(values["SCALARS_GPU_BACKEND"], "metal")
@@ -81,7 +81,7 @@ class setup_tests(unittest.TestCase):
         cmake = (SCRIPTS.parent / "cmake" / "gpu_backend.cmake").read_text()
         self.assertIn("SCALARS_GPU_BACKEND", cmake)
 
-    def test_cpu_and_gpu_backend_equals_form(self):
+    def test_cpu_and_gpu_backend_equals_form(self) -> None:
         flags, values, _ = self.flags(
             "config", "--cpu_backend=sve", "--gpu-backend=hip"
         )
@@ -90,7 +90,7 @@ class setup_tests(unittest.TestCase):
         self.assertIn("_sve", flags.builder_suffix)
         self.assertIn("_hip", flags.builder_suffix)
 
-    def test_math_backend_defaults_to_empty(self):
+    def test_math_backend_defaults_to_empty(self) -> None:
         _, values, _ = self.flags("config.build.test")
         self.assertNotIn("SCALARS_MATH_BACKEND", values)
         self.assertFalse(
@@ -100,7 +100,7 @@ class setup_tests(unittest.TestCase):
             )
         )
 
-    def test_math_backend_tokens(self):
+    def test_math_backend_tokens(self) -> None:
         for token in ("svml", "sleef", "accelerate"):
             with self.subTest(token=token):
                 flags, values, _ = self.flags(f"config.{token}")
@@ -109,14 +109,14 @@ class setup_tests(unittest.TestCase):
         cmake = (SCRIPTS.parent / "cmake" / "simd.cmake").read_text()
         self.assertIn("SCALARS_MATH_BACKEND", cmake)
 
-    def test_math_backend_equals_form(self):
+    def test_math_backend_equals_form(self) -> None:
         flags, values, _ = self.flags("config", "--math_backend=auto")
         self.assertEqual(values["SCALARS_MATH_BACKEND"], "auto")
         self.assertNotIn("_auto", flags.builder_suffix)
         _, values, _ = self.flags("config", "--math-backend=SLEEF")
         self.assertEqual(values["SCALARS_MATH_BACKEND"], "sleef")
 
-    def test_invalid_options_fail(self):
+    def test_invalid_options_fail(self) -> None:
         for arg in [
             "mkl",
             "--math_backend=mkl",
@@ -132,7 +132,7 @@ class setup_tests(unittest.TestCase):
                 self.flags("config", arg)
             self.assertEqual(error.exception.code, 1)
 
-    def test_compiler_paths_preserve_spaces(self):
+    def test_compiler_paths_preserve_spaces(self) -> None:
         compiler = "/tmp/compiler tools/clang++"
         self.assertEqual(setup.parse_args([compiler]), [compiler])
         with patch.object(setup, "check_dependencies", return_value=[]):
@@ -145,7 +145,7 @@ class setup_tests(unittest.TestCase):
             values["cmake_c_compiler"], "-DCMAKE_C_COMPILER=/tmp/compiler tools/clang"
         )
 
-    def test_configure_preserves_existing_build_and_uses_script_location(self):
+    def test_configure_preserves_existing_build_and_uses_script_location(self) -> None:
         original_dir = Path.cwd()
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "project with spaces"
@@ -169,7 +169,7 @@ class setup_tests(unittest.TestCase):
                 finally:
                     os.chdir(original_dir)
 
-    def test_configure_passes_paths_as_separate_arguments(self):
+    def test_configure_passes_paths_as_separate_arguments(self) -> None:
         with patch.object(setup.config_helper.subprocess, "check_call") as run:
             result = setup.config_helper.configure_build(
                 "/tmp/source folder",
@@ -187,7 +187,7 @@ class setup_tests(unittest.TestCase):
             ["cmake", "-S", "/tmp/source folder", "-B", "/tmp/build folder"],
         )
 
-    def test_test_failure_propagates(self):
+    def test_test_failure_propagates(self) -> None:
         with patch.object(
             setup.test_helper.subprocess,
             "check_call",
@@ -197,7 +197,7 @@ class setup_tests(unittest.TestCase):
                 setup.test_helper.run_ctest("ninja", "Release", "Darwin", "", False), 1
             )
 
-    def test_analysis_failure_propagates(self):
+    def test_analysis_failure_propagates(self) -> None:
         for stage in ["cppcheck", "coverage", "test"]:
             with self.subTest(stage=stage):
                 config = Mock(source_path=SCRIPTS.parent)
@@ -213,7 +213,7 @@ class setup_tests(unittest.TestCase):
                     setup.main()
                 self.assertEqual(error.exception.code, 1)
 
-    def test_help_without_optional_dependencies(self):
+    def test_help_without_optional_dependencies(self) -> None:
         result = subprocess.run(
             [sys.executable, "-S", str(SCRIPTS / "setup.py"), "--help"],
             capture_output=True,
@@ -222,7 +222,7 @@ class setup_tests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("Scalars Build Configuration Helper", result.stdout)
 
-    def test_summary_message_colon_alignment(self):
+    def test_summary_message_colon_alignment(self) -> None:
         import re
 
         label_pattern = re.compile(r'message\("( {2}[^"$]+?:)')
