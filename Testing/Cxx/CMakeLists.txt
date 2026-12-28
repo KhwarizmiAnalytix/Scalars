@@ -90,9 +90,8 @@ if(SCALARS_ENABLE_GTEST)
                    HIP_ARCHITECTURES "${SCALARS_GPU_ARCHITECTURES}"
       )
     endif()
-    message(
-      STATUS
-        "ScalarsCxxTests: GPU simd tests enabled (backend: ${SCALARS_GPU_BACKEND})"
+    message(STATUS "ScalarsCxxTests: GPU simd tests enabled "
+                   "(backend: ${SCALARS_GPU_BACKEND})"
     )
   endif()
   unset(_scalars_gpu_test_sources)

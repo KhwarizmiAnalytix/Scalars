@@ -179,8 +179,8 @@ template <class U> void show(std::ostream& os, const std::complex<U>& z)
 // portable.
 double unit(std::mt19937& gen)
 {
-    const double hi = static_cast<double>(gen() >> 5);
-    const double lo = static_cast<double>(gen() >> 6);
+    const double hi = static_cast<double>(gen() >> 5U);
+    const double lo = static_cast<double>(gen() >> 6U);
     return (hi * 67108864.0 + lo) * 0x1p-53;
 }
 

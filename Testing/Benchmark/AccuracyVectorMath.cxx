@@ -37,7 +37,7 @@ namespace
 {
 using namespace scalars_vm;
 
-constexpr std::size_t kSamples = std::size_t(1) << 20;
+constexpr std::size_t kSamples = std::size_t(1) << 20U;
 constexpr std::size_t kPad     = 16;  // a multiple of every packet width
 constexpr bool        kExtendedReference =
     std::numeric_limits<ref_t>::digits > std::numeric_limits<double>::digits;

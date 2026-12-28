@@ -454,17 +454,17 @@ template <class T> void run_simd_reduced_SignedZerosNaNsAndMinMax()
     S::storeu(S::neg(S::set(nan)), out.data());
     for (auto v : out)
     {
-        EXPECT_EQ(v.x, (nan.x ^ 0x8000));
+        EXPECT_EQ(v.x, (nan.x ^ 0x8000U));
     }
     S::storeu(S::fabs(S::set(nan)), out.data());
     for (auto v : out)
     {
-        EXPECT_EQ(v.x, (nan.x & 0x7fff));
+        EXPECT_EQ(v.x, (nan.x & 0x7fffU));
     }
     S::storeu(S::signcopy(S::set(nan), plus), out.data());
     for (auto v : out)
     {
-        EXPECT_EQ(v.x, (nan.x & 0x7fff));
+        EXPECT_EQ(v.x, (nan.x & 0x7fffU));
     }
     for (bool left : {false, true})
     {

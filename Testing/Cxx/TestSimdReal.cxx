@@ -612,7 +612,7 @@ template <class T> void run_simd_real_IfElseAndMaskLogic()
     lanes<T>            p{}, q{}, x{}, y{};
     for (std::size_t i = 0; i < p.size(); ++i)
     {
-        p[i] = i % 3 == 0 ? from_bits<T>(qnan | 1) : from_double<T>(1.5 + double(i));
+        p[i] = i % 3 == 0 ? from_bits<T>(qnan | 1U) : from_double<T>(1.5 + double(i));
         q[i] = i % 3 == 1 ? from_bits<T>(sign) : from_double<T>(-0.25 - double(i));
         // Lane pattern exercising lt/eq true, false, and NaN-unordered lanes.
         x[i] = i % 4 == 3 ? std::numeric_limits<T>::quiet_NaN() : from_double<T>(double(i % 4));

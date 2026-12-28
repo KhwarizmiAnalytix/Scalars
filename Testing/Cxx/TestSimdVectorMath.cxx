@@ -59,8 +59,8 @@ template <class T> using pm             = vmath::packet_math<ops_t<T>>;
 template <class T> using vec_t          = typename ops_t<T>::vec_t;
 template <class T> constexpr int kLanes = ops_t<T>::size;
 
-constexpr int    kSamples  = 1 << 14;
-constexpr double kInf      = std::numeric_limits<double>::infinity();
+constexpr int    kSamples  = 16384;
+constexpr double kInfinity = std::numeric_limits<double>::infinity();
 constexpr double kSqrtHalf = 0.70710678118654752440;
 
 // std::cbrt refined by one Newton step whose residual r^3 - x is formed exactly with fma:
@@ -90,16 +90,16 @@ template <class T> double ulp_error(T actual, double expected, double floor)
 {
     if (std::isnan(expected))
     {
-        return std::isnan(actual) ? 0 : kInf;
+        return std::isnan(actual) ? 0 : kInfinity;
     }
     const double rounded = static_cast<double>(static_cast<T>(expected));
     if (std::isinf(rounded))
     {
-        return static_cast<double>(actual) == rounded ? 0 : kInf;
+        return static_cast<double>(actual) == rounded ? 0 : kInfinity;
     }
     if (!std::isfinite(actual))
     {
-        return kInf;
+        return kInfinity;
     }
     const double scale = std::max(std::fabs(expected), floor);
     const int    e     = scale == 0

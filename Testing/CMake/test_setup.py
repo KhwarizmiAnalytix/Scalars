@@ -10,19 +10,23 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 from unittest.mock import Mock, patch
 
 SCRIPTS = Path(__file__).resolve().parents[2] / "Scripts"
 SPEC = importlib.util.spec_from_file_location("scalars_setup", SCRIPTS / "setup.py")
+assert SPEC is not None and SPEC.loader is not None
 setup = importlib.util.module_from_spec(SPEC)
 with patch.object(sys, "path", [str(SCRIPTS), *sys.path]):
     SPEC.loader.exec_module(setup)
 
 
 class setup_tests(unittest.TestCase):
-    def flags(self, *args):
+    """Check the CMake values that setup.py derives from its arguments."""
+
+    def flags(self, *args: str) -> tuple[Any, dict[str, str], str]:
         flags = setup.ScalarsFlags(setup.parse_args(list(args)))
-        command = []
+        command: list[str] = []
         build_type = flags.create_cmake_flags(command, "Release", "Darwin")
         values = dict(arg[2:].split("=", 1) for arg in command)
         return flags, values, build_type

@@ -98,7 +98,7 @@ TEST(half, NumericLimitsAndStream)
     EXPECT_TRUE(std::isnan(static_cast<float>(limits::quiet_NaN())));
     EXPECT_TRUE(std::isnan(static_cast<float>(limits::signaling_NaN())));
     // Quiet bit (mantissa MSB, bit 9) clear, and distinct from infinity.
-    EXPECT_EQ(limits::signaling_NaN().x & 0x0200, 0);
+    EXPECT_EQ(limits::signaling_NaN().x & 0x0200U, 0U);
     EXPECT_NE(limits::signaling_NaN().x, limits::infinity().x);
     EXPECT_GT(static_cast<float>(limits::denorm_min()), 0.0f);
 
